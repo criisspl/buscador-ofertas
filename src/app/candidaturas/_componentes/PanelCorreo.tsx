@@ -5,7 +5,13 @@ import { useAlmacen } from "@/lib/almacen/contexto";
 import type { Almacenamiento } from "@/lib/almacen/tipos";
 import { aplicar, type Propuesta, revisaCorreos } from "@/lib/correo/analisis.ts";
 import { correosDemo } from "@/lib/correo/demo.ts";
-import { idClienteGoogle, leeCorreos, pideAcceso, revocaAcceso } from "@/lib/correo/gmail.ts";
+import {
+  ErrorPermiso,
+  idClienteGoogle,
+  leeCorreos,
+  pideAcceso,
+  revocaAcceso,
+} from "@/lib/correo/gmail.ts";
 import { ESTADOS } from "@/lib/candidaturas";
 import { proveedorActual } from "@/lib/ia/actual";
 import { useConsulta } from "@/lib/useConsulta.ts";
@@ -46,6 +52,7 @@ export function PanelCorreo() {
       setElegidas(new Set(ps.map((p) => p.clave)));
       if (ps.length === 0) setAviso(`He revisado ${correos.length} correos y no hay nada nuevo.`);
     } catch (e) {
+      if (e instanceof ErrorPermiso) setToken("");
       setAviso(e instanceof Error ? e.message : "No se ha podido revisar el correo.");
     } finally {
       setEstado("");

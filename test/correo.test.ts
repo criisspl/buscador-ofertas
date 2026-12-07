@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 import {
   type Analisis,
   AnalisisSchema,
@@ -10,6 +10,7 @@ import {
   revisaCorreos,
 } from "../src/lib/correo/analisis.ts";
 import { correosDemo } from "../src/lib/correo/demo.ts";
+import { ErrorPermiso, leeCorreos } from "../src/lib/correo/gmail.ts";
 import { aCorreo, consultaGmail, type Correo, esRuido } from "../src/lib/correo/mensaje.ts";
 import { ProveedorDemo } from "../src/lib/ia/proveedores.ts";
 import type { ProveedorIa } from "../src/lib/ia/tipos.ts";
@@ -249,5 +250,52 @@ describe("revisar y aplicar", () => {
     assert.equal(c?.carta, "carta");
     assert.equal(c?.actualizada, 99);
     assert.match(c?.notas ?? "", /^Nota previa\n2026-12-06 \(correo\): Te proponen una entrevista/);
+  });
+});
+
+describe("leeCorreos", () => {
+  it("un 401 de Gmail pide volver a conectar", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 401 })),
+    );
+    try {
+      await assert.rejects(leeCorreos("token"), ErrorPermiso);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("lee los mensajes, quita el ruido y los ordena del más antiguo al más nuevo", async () => {
+    const msg = (id: string, asunto: string, fecha: string) => ({
+      id,
+      internalDate: fecha,
+      payload: {
+        headers: [{ name: "Subject", value: asunto }],
+        mimeType: "text/plain",
+        body: { data: b64url("x") },
+      },
+    });
+    const respuestas: Record<string, unknown> = {
+      a: msg("a", "Entrevista", "20"),
+      b: msg("b", "47 personas han visitado tu perfil", "5"),
+      c: msg("c", "Tu solicitud", "10"),
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const id = /messages\/(\w+)\?/.exec(url)?.[1];
+        const cuerpo = id ? respuestas[id] : { messages: [{ id: "a" }, { id: "b" }, { id: "c" }] };
+        return Response.json(cuerpo);
+      }),
+    );
+    try {
+      assert.deepEqual(
+        (await leeCorreos("token")).map((c) => c.id),
+        ["c", "a"],
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

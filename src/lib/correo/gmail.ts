@@ -39,6 +39,9 @@ declare global {
 /** Id público del cliente OAuth de Google. Sin él, la conexión con Gmail no está disponible. */
 export const idClienteGoogle = () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 
+/** El permiso de Google ya no vale (caducó o se retiró): hay que volver a pedirlo. */
+export class ErrorPermiso extends Error {}
+
 let cargando: Promise<GoogleIdentity> | null = null;
 
 function cargaGoogle(): Promise<GoogleIdentity> {
@@ -80,7 +83,8 @@ export async function revocaAcceso(token: string) {
 
 async function pide(url: string, token: string): Promise<unknown> {
   const r = await fetch(url, { headers: { authorization: `Bearer ${token}` } });
-  if (r.status === 401) throw new Error("El permiso de Gmail ha caducado. Vuelve a conectar.");
+  if (r.status === 401)
+    throw new ErrorPermiso("El permiso de Gmail ha caducado. Pulsa otra vez para conectar.");
   if (!r.ok) throw new Error("Gmail no ha respondido. Inténtalo de nuevo en un rato.");
   return r.json();
 }
