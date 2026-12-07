@@ -6,7 +6,7 @@ export interface Pregunta {
   /** Pide la respuesta como un objeto JSON. */
   json?: boolean;
   /** Qué se está pidiendo; el modo demo lo usa para elegir su respuesta de ejemplo. */
-  tarea?: "perfil" | "encaje" | "carta";
+  tarea?: "perfil" | "encaje" | "carta" | "correo";
   signal?: AbortSignal;
 }
 
