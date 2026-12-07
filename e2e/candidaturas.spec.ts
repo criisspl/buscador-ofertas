@@ -105,3 +105,21 @@ test("la ficha cerrada resume la oferta y al abrirla muestra por qué encaja", a
   await expect(ficha.getByText("Por qué encaja:")).toBeVisible();
   await expect(ficha.getByRole("link", { name: "Abrir la oferta" })).toBeVisible();
 });
+
+test("el seguimiento por correo propone cambios y se aplican los elegidos", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Probar con datos de ejemplo" }).click();
+  await expect(page.getByText("Modo demo: los datos")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar" }).first().click();
+  await page.getByRole("link", { name: "Candidaturas" }).click();
+
+  await page.getByRole("button", { name: "Revisar correo" }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(3);
+  await page.getByRole("checkbox", { name: /Faro Studio/ }).uncheck();
+  await page.getByRole("button", { name: "Aplicar 2 cambios" }).click();
+  await expect(page.getByText("Listo: 2 cambios aplicados")).toBeVisible();
+
+  await abreFichas(page);
+  await expect(page.getByLabel("Estado")).toHaveValue("entrevista");
+  await expect(page.getByLabel("Notas")).toHaveValue(/\(correo\): Te proponen una entrevista/);
+});

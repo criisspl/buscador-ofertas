@@ -21,6 +21,29 @@ function encaje(texto: string) {
   };
 }
 
+/** Clasificación de ejemplo de los correos de `correo/demo.ts`. */
+function correo(texto: string) {
+  const vacio = { tipo: "otro", empresa: "", puesto: "", estado: null, resumen: "", ofertas: [] };
+  const ofertas = [...texto.matchAll(/^Oferta: (.+?) en (.+?) \((.+?)\)$/gm)].map((m) => ({
+    titulo: m[1],
+    empresa: m[2],
+    ubicacion: m[3],
+    url: "",
+  }));
+  if (ofertas.length) return { ...vacio, tipo: "alerta", ofertas };
+  const m = /puesto de (.+?) en (.+?)(?: se ha|\.)/.exec(texto);
+  if (!m) return vacio;
+  const base = { ...vacio, puesto: m[1], empresa: m[2] };
+  if (/entrevista/i.test(texto))
+    return {
+      ...base,
+      tipo: "respuesta",
+      estado: "entrevista",
+      resumen: "Te proponen una entrevista el jueves a las 10:00.",
+    };
+  return { ...base, tipo: "confirmacion", estado: "enviada", resumen: "Candidatura enviada." };
+}
+
 export function respuestaDemo(p: Pregunta): string {
   switch (p.tarea) {
     case "perfil":
@@ -38,6 +61,8 @@ export function respuestaDemo(p: Pregunta): string {
       });
     case "encaje":
       return JSON.stringify(encaje(p.texto));
+    case "correo":
+      return JSON.stringify(correo(p.texto));
     default:
       return "Hola, equipo:\n\nMe ha gustado mucho esta oferta. Llevo tres años construyendo interfaces con React y TypeScript, cuidando las pruebas y la accesibilidad, y me gustaría aportar eso a vuestro proyecto.\n\nEste texto es de ejemplo (modo demo): con una IA real la carta se adapta a tu perfil y a la oferta.\n\nUn saludo.";
   }

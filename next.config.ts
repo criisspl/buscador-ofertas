@@ -1,16 +1,18 @@
 import type { NextConfig } from "next";
 
-// Sin scripts, fuentes ni estilos de terceros. 'unsafe-inline' en scripts es lo que necesita Next para
+// Sin scripts, fuentes ni estilos de terceros, salvo el inicio de sesión de Google para conectar
+// Gmail (accounts.google.com). 'unsafe-inline' en scripts es lo que necesita Next para
 // arrancar sus páginas estáticas (una política con nonce obligaría a renderizar cada página en el servidor).
 // connect-src admite cualquier https y el localhost porque la persona puede usar su propia IA (OpenAI, Ollama...).
 const isDev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://accounts.google.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self' https: http://localhost:* http://127.0.0.1:*",
+  "frame-src https://accounts.google.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

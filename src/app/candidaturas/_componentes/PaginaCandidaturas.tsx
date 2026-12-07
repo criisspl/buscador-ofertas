@@ -19,6 +19,7 @@ import {
 } from "@/lib/candidaturas";
 import { useConsulta } from "@/lib/useConsulta.ts";
 import type { Candidatura, Oferta } from "@/lib/tipos";
+import { PanelCorreo } from "./PanelCorreo";
 
 async function leeFilas(a: Almacenamiento): Promise<Fila[]> {
   const cs = await a.listarCandidaturasRecientes();
@@ -148,6 +149,8 @@ export function PaginaCandidaturas() {
           </p>
         )}
       </section>
+
+      <PanelCorreo />
 
       {filas.length === 0 && (
         <p className="card text-muted">
