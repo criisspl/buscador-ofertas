@@ -1,0 +1,6 @@
+{
+  "printWidth": 100,
+  "sortPackageJson": false,
+  "sortTailwindcss": {},
+  "ignorePatterns": [".next", "node_modules", "package-lock.json", ".claude/"]
+}

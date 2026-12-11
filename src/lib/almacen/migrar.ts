@@ -2,7 +2,11 @@ import { leerCopia, instantanea, serializar } from "../copia.ts";
 import type { Almacenamiento, Datos } from "./tipos.ts";
 
 export type FaseMigracion =
-  "leyendo" | "validando" | "copia-previa" | "escribiendo" | "verificando";
+  | "leyendo"
+  | "validando"
+  | "copia-previa"
+  | "escribiendo"
+  | "verificando";
 
 export const FASES: FaseMigracion[] = [
   "leyendo",

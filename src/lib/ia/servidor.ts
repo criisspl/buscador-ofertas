@@ -8,7 +8,8 @@ export interface Proveedor {
 }
 
 export type Resultado =
-  { ok: true; status: number; cuerpo: string } | { ok: false; error: "config" | "cupo" | "caida" };
+  | { ok: true; status: number; cuerpo: string }
+  | { ok: false; error: "config" | "cupo" | "caida" };
 
 /** Cuerpo en formato OpenAI: el modelo y los límites los decide el servidor. */
 export function cuerpoPara(e: Entrada, modelo: string) {
